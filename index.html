@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Digital Catalog</title>
+    <style>
+        :root { --bg: #f4f7f6; --card: #ffffff; --text: #2d3436; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); margin: 0; color: var(--text); }
+        header { background: #fff; padding: 20px; text-align: center; border-bottom: 1px solid #dfe6e9; }
+        
+        /* Grid container */
+        .gallery-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 20px; 
+            padding: 20px; 
+        }
+
+        /* --- PRODUCT BLOCK STYLE --- */
+        .product-card {
+            background: var(--card);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .product-card:active { transform: scale(0.98); }
+
+        .thumb-wrapper { position: relative; width: 100%; height: 250px; cursor: pointer; }
+        .thumb-wrapper img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+        
+        .badge { 
+            position: absolute; bottom: 10px; right: 10px; 
+            background: rgba(0,0,0,0.7); color: #fff; 
+            padding: 5px 10px; border-radius: 20px; font-size: 12px; 
+        }
+
+        .info { padding: 15px; border-top: 1px solid #f1f1f1; }
+        .info h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+        .info p { margin: 0; font-size: 0.9rem; color: #636e72; line-height: 1.5; }
+
+        /* Fullscreen Viewer */
+        #viewer {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: #000; display: none; z-index: 9999;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        #viewer img { max-width: 100%; max-height: 85vh; object-fit: contain; }
+        .close-btn { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 40px; cursor: pointer; z-index: 10; }
+        .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: none; color: #fff; font-size: 40px; padding: 20px; cursor: pointer; }
+        .prev { left: 0; } .next { right: 0; }
+        .count-label { color: #fff; margin-top: 15px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<header><h1>Shop Catalog</h1></header>
+
+<main class="gallery-grid">
+
+    <article class="product-card" data-folder="products/iphone15" data-total="4">
+        <div class="thumb-wrapper" onclick="openShowroom(this)">
+            <img src="products/iphone15/1.jpg" alt="Product Image">
+            <div class="badge">3 Images</div>
+        </div>
+        <div class="info">
+            <h3>Samsung Fridge</h3>
+            <p>Samsung 236 L Frost Free Double Door 2 Star Convertible Refrigerator with Digital Inverter and Display  (Camellia Purple, RT28C3922CR/HL)</p>
+        </div>
+    </article>
+    <article class="product-card" data-folder="products/fridge-lg" data-total="6">
+        <div class="thumb-wrapper" onclick="openShowroom(this)">
+            <img src="products/fridge-lg/1.jpg" alt="Product Image">
+            <div class="badge">6 Images</div>
+        </div>
+        <div class="info">
+            <h3>LG Double Door Fridge</h3>
+            <p>Energy saving inverter linear compressor. 260 Liters capacity, shiny steel finish.</p>
+        </div>
+    </article>
+        <article class="product-card" data-folder="products/fridge-lg2" data-total="6">
+        <div class="thumb-wrapper" onclick="openShowroom(this)">
+            <img src="products/fridge-lg2/1.jpg" alt="Product Image">
+            <div class="badge">6 Images</div>
+        </div>
+        <div class="info">
+            <h3>LG Double Door Fridgege</h3>
+            <p>Energy saving inverter linear compressor. 260 Liters capacity, shiny steel finish.</p>
+        </div>
+    </article>
+        <article class="product-card" data-folder="products/fridge-lg3" data-total="6">
+        <div class="thumb-wrapper" onclick="openShowroom(this)">
+            <img src="products/fridge-lg3/1.jpg" alt="Product Image">
+            <div class="badge">6 Images</div>
+        </div>
+        <div class="info">
+            <h3>LG Double Door Fridge</h3>
+            <p>Energy saving inverter linear compressor. 260 Liters capacity, shiny steel finish.</p>
+        </div>
+    </article>
+</main>
+
+<div id="viewer">
+    <span class="close-btn" onclick="closeShowroom()">&times;</span>
+    <button class="nav-btn prev" onclick="move(-1)">&#10094;</button>
+    <img id="v-img" src="">
+    <button class="nav-btn next" onclick="move(1)">&#10095;</button>
+    <div class="count-label"><span id="v-curr">1</span> / <span id="v-total">1</span></div>
+</div>
+
+<script>
+    let path = "";
+    let total = 0;
+    let index = 1;
+
+    function openShowroom(el) {
+        const card = el.closest('.product-card');
+        path = card.getAttribute('data-folder');
+        total = parseInt(card.getAttribute('data-total'));
+        index = 1;
+        
+        render();
+        document.getElementById('viewer').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeShowroom() {
+        document.getElementById('viewer').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function render() {
+        // Automatically looks for 1.jpg, 2.jpg etc inside the folder
+        document.getElementById('v-img').src = `${path}/${index}.jpg`;
+        document.getElementById('v-curr').innerText = index;
+        document.getElementById('v-total').innerText = total;
+    }
+
+    function move(step) {
+        index += step;
+        if (index > total) index = 1;
+        if (index < 1) index = total;
+        render();
+    }
+
+    // Swipe Support for Mobile
+    let startX = 0;
+    document.getElementById('viewer').ontouchstart = e => startX = e.touches[0].clientX;
+    document.getElementById('viewer').ontouchend = e => {
+        let endX = e.changedTouches[0].clientX;
+        if (startX - endX > 50) move(1);
+        if (endX - startX > 50) move(-1);
+    };
+</script>
+
+</body>
+</html>
